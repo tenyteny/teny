@@ -1,0 +1,519 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>拾年 - TenY</title>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<style>
+:root {
+    /* Neo-Brutalism Base Colors */
+    --bg: #F0F0F0;
+    --text: #121212;
+    --text-light: #525252;
+    --card-bg: #FFFFFF;
+    --border: #121212; /* High Contrast Black */
+    --border-width: 2px;
+    --primary: #2563EB;
+    --accent: #EFF6FF;
+    --bg-soft: #E5E5E5;
+
+    /* Neo-Brutalism Effects */
+    --shadow: 4px 4px 0px 0px var(--border);
+    --shadow-hover: 6px 6px 0px 0px var(--border);
+    
+    /* Deep Bio-Glass Effects (Day Mode) */
+    --scan-color: rgba(0, 0, 0, 0.06);
+    --glow-color: rgba(37, 99, 235, 0.5); /* Soft Blue Glow */
+}
+
+[data-theme="dark"] {
+    /* Neo-Brutalism Dark Mode */
+    --bg: #121212;
+    --text: #EDEDED;
+    --text-light: #A1A1AA;
+    --card-bg: #1C1C1C;
+    --border: #EDEDED; /* High Contrast White */
+    --primary: #00FF94; /* Bio Green */
+    --accent: rgba(0, 255, 148, 0.1);
+    --bg-soft: #262626;
+
+    --shadow: 4px 4px 0px 0px var(--border);
+    --shadow-hover: 6px 6px 0px 0px var(--border);
+    
+    /* Deep Bio-Glass Effects (Night Mode) */
+    --scan-color: rgba(0, 255, 148, 0.04); /* Subtle Green Scanlines */
+    --glow-color: rgba(0, 255, 148, 0.8); /* Strong Neon Glow */
+}
+
+body { 
+    margin:0; 
+    font-family:-apple-system, 'Segoe UI', Roboto, sans-serif; 
+    background:var(--bg); 
+    color:var(--text); 
+    transition:background 0.3s, color 0.3s; 
+    line-height:1.5; 
+    padding-bottom:50px; 
+    
+    /* Scanlines Overlay */
+    background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        var(--scan-color) 2px,
+        var(--scan-color) 4px
+    );
+    background-attachment: fixed;
+}
+.container { max-width: 900px; margin: 0 auto; padding: 20px; position: relative; }
+
+/* Header */
+.header-grid { display: grid; grid-template-columns: auto 1fr auto; align-items: flex-start; gap: 20px; padding: 40px 0; border-bottom: var(--border-width) solid var(--border); margin-bottom: 30px; }
+.avatar { 
+    width: 80px; height: 80px; border-radius: 50%; object-fit: cover; 
+    background: var(--bg-soft); 
+    border: var(--border-width) solid var(--border); 
+    box-shadow: var(--shadow); 
+}
+.bio h1 { 
+    margin: 0 0 6px; font-size: 1.8rem; letter-spacing: -0.5px; 
+    font-weight: 800; 
+    /* Glowing Text - ONLY ON PERSONAL INFO */
+    text-shadow: 0 0 10px var(--glow-color), 0 0 20px var(--glow-color);
+}
+.bio-text { margin: 0; color: var(--text-light); font-size: 0.95rem; white-space: pre-wrap; }
+.bio small { display:block; margin-top:8px; font-size:0.85rem; color:var(--text-light); opacity:0.8; white-space: pre-wrap; }
+.theme-toggle { 
+    width: 44px; height: 44px; border-radius: 8px; 
+    border: var(--border-width) solid var(--border); 
+    background: var(--card-bg); color: var(--text); cursor: pointer; 
+    display: flex; align-items: center; justify-content: center; font-size: 1.2rem; 
+    transition: 0.1s; box-shadow: 2px 2px 0px 0px var(--border);
+}
+.theme-toggle:active { transform: translate(1px, 1px); box-shadow: none; }
+
+/* Tabs */
+.filter-bar { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 30px; scrollbar-width: none; }
+.filter-tab { 
+    padding: 8px 18px; border-radius: 8px; 
+    border: var(--border-width) solid var(--border); 
+    background: var(--card-bg); color: var(--text-light); font-size: 0.9rem; font-weight: 700; 
+    cursor: pointer; white-space: nowrap; 
+    transition: 0.1s; box-shadow: 2px 2px 0px 0px var(--border);
+}
+.filter-tab:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0px 0px var(--border); }
+.filter-tab.active { background: var(--text); color: var(--bg); border-color: var(--text); box-shadow: 2px 2px 0px 0px var(--text); transform: translate(1px, 1px); }
+
+/* Grid */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+.card { 
+    background: var(--card-bg); 
+    border: var(--border-width) solid var(--border); border-radius: 12px; 
+    overflow: hidden; cursor: pointer; transition: transform 0.1s, box-shadow 0.1s; 
+    display: flex; flex-direction: row; align-items: stretch; height: 110px;
+    box-shadow: var(--shadow);
+}
+.card:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-hover); border-color: var(--primary); }
+
+/* Card Icon (Left) */
+.card-cover { 
+    width: 110px; height: 110px; flex-shrink: 0; 
+    position: relative; background: var(--bg-soft); 
+    border-right: var(--border-width) solid var(--border);
+}
+.card-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pin { position: absolute; top: 6px; left: 6px; background: var(--text); color: var(--bg); font-size: 0.6rem; font-weight: 700; padding: 2px 6px; border-radius: 2px; z-index: 2; border: 1px solid var(--border); }
+
+/* Card Body */
+.card-body { padding: 14px 18px; flex: 1; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.card-title { font-size: 1.05rem; margin: 0 0 8px; line-height: 1.4; font-weight: 700; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.card-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text-light); }
+.card-tags { display: flex; gap: 6px; }
+
+/* Tags */
+.tag { padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; background: var(--bg-soft); border: 1px solid var(--border); }
+.t-blue { color: var(--primary); background: rgba(59, 130, 246, 0.1); border-color: var(--primary); }
+.t-yellow { color: #D97706; background: rgba(245, 158, 11, 0.1); border-color: #D97706; }
+.t-gray { color: var(--text-light); background: rgba(0,0,0,0.05); border-color: var(--border); }
+
+/* Modal */
+#modal { 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: var(--bg); z-index: 999; overflow-y: auto; 
+    transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, var(--scan-color) 2px, var(--scan-color) 4px);
+}
+#modal.open { transform: translateY(0); }
+.modal-nav { position: sticky; top: 0; padding: 15px 20px; background: var(--bg); border-bottom: var(--border-width) solid var(--border); display: flex; justify-content: flex-end; z-index: 10; }
+.close-btn { 
+    width: 36px; height: 36px; border-radius: 8px; 
+    border: var(--border-width) solid var(--border); 
+    background: var(--card-bg); cursor: pointer; color: var(--text); 
+    display: flex; align-items: center; justify-content: center; font-size: 1.2rem; 
+    box-shadow: 2px 2px 0px 0px var(--border);
+}
+.close-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+
+.content-container { max-width: 700px; margin: 0 auto; padding: 40px 20px 80px; }
+.dt-head { margin-bottom: 30px; border-bottom: var(--border-width) solid var(--border); padding-bottom: 20px; }
+.dt-head h1 { font-size: 2rem; line-height: 1.3; margin-bottom: 12px; font-weight: 800; }
+.dt-meta { color: var(--text-light); font-size: 0.9rem; font-weight: 600; }
+
+/* Link Card */
+.link-card { 
+    background: var(--bg-soft); 
+    border: var(--border-width) solid var(--border); 
+    border-radius: 8px; padding: 12px 16px; 
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 30px; 
+    box-shadow: 2px 2px 0px 0px var(--border);
+}
+.link-info { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+.link-url { font-family: 'Courier New', monospace; color: var(--primary); font-size: 0.9rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.link-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.icon-btn { 
+    width: 36px; height: 36px; border-radius: 6px; 
+    border: var(--border-width) solid var(--border); 
+    background: var(--card-bg); color: var(--text); cursor: pointer; 
+    display: flex; align-items: center; justify-content: center; 
+    transition: 0.1s; 
+    box-shadow: 2px 2px 0px 0px var(--border);
+}
+.icon-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+.visit-btn { background: var(--text); color: var(--bg); border-color: var(--text); text-decoration: none; box-shadow: none; }
+.visit-btn:hover { transform: translate(-1px, -1px); box-shadow: 2px 2px 0px 0px var(--border); }
+
+/* Content Styles */
+.dt-body p { margin-bottom: 1.8em; font-size: 1.05rem; text-align: justify; line-height: 1.8; color: var(--text); overflow-wrap: anywhere; word-break: break-word; font-weight: 500; }
+.content-img { border-radius: 4px; display: block; transition: 0.2s; border: var(--border-width) solid var(--border); box-shadow: var(--shadow); }
+
+/* Image Mode Styles */
+.img-full { width: 100%; height: auto; margin: 30px 0; }
+.img-thumb { 
+    max-width: 100px; height: auto; 
+    display: block; 
+    margin: 10px 0 20px 0; 
+    cursor: zoom-in; 
+    border: var(--border-width) solid var(--border); 
+    box-shadow: 2px 2px 0px 0px var(--border);
+}
+.img-thumb:hover { border-color: var(--primary); transform: translate(-2px, -2px); box-shadow: 4px 4px 0px 0px var(--border); }
+mark { background: rgba(253, 224, 71, 0.4); color: inherit; padding: 0 2px; border: 1px solid #D97706; }
+
+/* Lightbox */
+#lightbox { 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.85); z-index: 2000; display: none; 
+    align-items: center; justify-content: center; cursor: zoom-out;
+}
+#lightbox img { max-width: 95%; max-height: 95%; object-fit: contain; border-radius: 0; box-shadow: 0 0 30px rgba(0,0,0,0.5); border: 2px solid var(--bg); }
+#lightbox.active { display: flex; animation: fadein 0.2s; }
+@keyframes fadein { from{opacity:0} to{opacity:1} }
+
+@media(max-width: 600px) {
+    .header-grid { grid-template-columns: 1fr auto; gap: 10px; }
+    .avatar { grid-row: 1; grid-column: 1; width: 60px; height: 60px; margin-bottom: 10px; }
+    .bio { grid-row: 2; grid-column: 1 / span 2; }
+    .theme-toggle { grid-row: 1; grid-column: 2; }
+    .grid { grid-template-columns: 1fr; }
+}
+</style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="4137241e-df06-418f-8cbf-93b49917107d"></script>
+</head>
+<body>
+
+<div class="container">
+    <header class="header-grid">
+        <img src="/t/个人头像/个人头像.jpg" class="avatar" onerror="this.style.display='none'">
+        <div class="bio">
+            <h1>拾年</h1>
+            <div class="bio-text">一个编程小白的AI编程作品-导航站</div>
+            <small>（图片加载可能有些慢） 
+  It's 2026, people!</small>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()"><i class="ri-moon-line"></i></button>
+    </header>
+
+    <nav class="filter-bar">
+        <button class="filter-tab active" onclick="filter('all', this)">全部内容</button><button class="filter-tab " onclick="filter('油猴', this)">脚本</button>
+    </nav>
+
+    <div class="grid" id="grid">
+        
+                <article class="card" data-tags="#赞赏码" onclick="openDetail('post-1767682169400')">
+                    <div class="card-cover">
+                        <img src="/t/赞赏码/狗头.png" alt="icon">
+                        <span class="pin">TOP</span>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">求富豪富姐们打赏</h3>
+                        <div class="card-meta">
+                            <span>2026/1/6</span>
+                            <div class="card-tags"><span class="tag t-gray">赞赏码</span></div>
+                        </div>
+                    </div>
+                    <template id="post-1767682169400">
+                        <div class="dt-head">
+                            <h1>求富豪富姐们打赏</h1>
+                            <div class="dt-meta">2026/1/6</div>
+                        </div>
+                        
+                        <div class="dt-body"><p>如果你很有钱，能赏给我一丢丢不~</p><p>虽然希望渺茫，但还是抱有一丝希望~</p><p>希望天降幸运哇，哈哈哈哈</p><img src="/t/赞赏码/赞赏码.png" loading="lazy" class="content-img img-full"></div>
+                    </template>
+                </article>
+                <article class="card" data-tags="#AI#饮品评价" onclick="openDetail('post-1770377205679')">
+                    <div class="card-cover">
+                        <img src="/t/喝了么/图标.png" alt="icon">
+                        
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">喝了么</h3>
+                        <div class="card-meta">
+                            <span>2026/2/6</span>
+                            <div class="card-tags"><span class="tag t-gray">AI</span><span class="tag t-gray">饮品评价</span></div>
+                        </div>
+                    </div>
+                    <template id="post-1770377205679">
+                        <div class="dt-head">
+                            <h1>喝了么</h1>
+                            <div class="dt-meta">2026/2/6</div>
+                        </div>
+                        
+                    <div class="link-card">
+                        <div class="link-info">
+                            <i class="ri-links-line" style="color:var(--primary)"></i>
+                            <div class="link-url">https://hehehe.space.z.ai</div>
+                        </div>
+                        <div class="link-actions">
+                            <button class="icon-btn" onclick="copyLink('https://hehehe.space.z.ai', this)"><i class="ri-file-copy-line"></i></button>
+                            <a href="https://hehehe.space.z.ai" target="_blank" class="icon-btn visit-btn"><i class="ri-external-link-line"></i></a>
+                        </div>
+                    </div>
+                        <div class="dt-body"><p>喝喝喝喝喝喝喝喝</p><p>嘿，今天<b>喝了么？</b></p><p>跟我读：<mark>呵呃，喝~</mark></p><p><b>效果图：</b></p><img src="/t/喝了么/Screenshot_193221.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><img src="/t/喝了么/Screenshot_161701.png" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><img src="/t/喝了么/Screenshot_161751.png" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><img src="/t/喝了么/Screenshot_161923.png" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"></div>
+                    </template>
+                </article>
+                <article class="card" data-tags="#油猴#浏览器脚本" onclick="openDetail('post-1766647112257')">
+                    <div class="card-cover">
+                        <img src="/t/一键横屏/油猴.png" alt="icon">
+                        
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">一键横屏</h3>
+                        <div class="card-meta">
+                            <span>2025/12/25</span>
+                            <div class="card-tags"><span class="tag t-gray">油猴</span><span class="tag t-gray">浏览器脚本</span></div>
+                        </div>
+                    </div>
+                    <template id="post-1766647112257">
+                        <div class="dt-head">
+                            <h1>一键横屏</h1>
+                            <div class="dt-meta">2025/12/25</div>
+                        </div>
+                        
+                    <div class="link-card">
+                        <div class="link-info">
+                            <i class="ri-links-line" style="color:var(--primary)"></i>
+                            <div class="link-url">https://gitee.com/nianaaa/ten/raw/master/%E4%B8%80%E9%94%AE%E6%A8%AA%E5%B1%8F.js</div>
+                        </div>
+                        <div class="link-actions">
+                            <button class="icon-btn" onclick="copyLink('https://gitee.com/nianaaa/ten/raw/master/%E4%B8%80%E9%94%AE%E6%A8%AA%E5%B1%8F.js', this)"><i class="ri-file-copy-line"></i></button>
+                            <a href="https://gitee.com/nianaaa/ten/raw/master/%E4%B8%80%E9%94%AE%E6%A8%AA%E5%B1%8F.js" target="_blank" class="icon-btn visit-btn"><i class="ri-external-link-line"></i></a>
+                        </div>
+                    </div>
+                        <div class="dt-body"><p>脚本链接在这里↑↑↑</p><p>由glm-4.6生成的UserScript油猴脚本。</p><p>脚本按钮长这样，我用deepseek网页举例：<br>点一下横屏，再点一下退出横屏。<br>可以移动按钮位置。</p><img src="/t/一键横屏/脚本按钮.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><p><br><b>效果图：</b></p><img src="/t/一键横屏/效果图.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><p><br>呃……需要浏览器支持脚本功能才行……<br><br>苹果设备不知道能不能用，无他，穷呗~<br><br>安卓上，我知道的支持脚本的浏览器有：edge、Via、X浏览器、狐猴浏览器。<br><br>前三个大多数手机应用商店都能搜得到，而且除了edge和狐猴浏览器外，Via和X安装包都很小，可以体验下。</p><p>想玩脚本但不会用的，可以问AI。</p><p>感觉意义不大哇，但做都做出来了，岂能不发出来，嘿嘿</p></div>
+                    </template>
+                </article>
+                <article class="card" data-tags="#3D#仿真" onclick="openDetail('post-1765438208850')">
+                    <div class="card-cover">
+                        <img src="/t/骰子模拟器/图标.png" alt="icon">
+                        
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">骰子模拟器</h3>
+                        <div class="card-meta">
+                            <span>2025/12/11</span>
+                            <div class="card-tags"><span class="tag t-gray">3D</span><span class="tag t-gray">仿真</span></div>
+                        </div>
+                    </div>
+                    <template id="post-1765438208850">
+                        <div class="dt-head">
+                            <h1>骰子模拟器</h1>
+                            <div class="dt-meta">2025/12/11</div>
+                        </div>
+                        
+                    <div class="link-card">
+                        <div class="link-info">
+                            <i class="ri-links-line" style="color:var(--primary)"></i>
+                            <div class="link-url">https://f1c1085e.pinit.eth.limo</div>
+                        </div>
+                        <div class="link-actions">
+                            <button class="icon-btn" onclick="copyLink('https://f1c1085e.pinit.eth.limo', this)"><i class="ri-file-copy-line"></i></button>
+                            <a href="https://f1c1085e.pinit.eth.limo" target="_blank" class="icon-btn visit-btn"><i class="ri-external-link-line"></i></a>
+                        </div>
+                    </div>
+                        <div class="dt-body"><p>使用gemini-3-pro生成。</p><p>支持<b>PC端</b>与<b>手机端</b>。</p><p><b>省流，一句话介绍：</b><br>手机端使用陀螺仪和点击控制，可通过摇晃手机进行“摇骰子”；可选骰子数量，1-10；自动计算点数。</p><p><b>主界面截图：</b><br>可调节骰子数量，范围<b>1-10</b></p><img src="/t/骰子模拟器/主界面截图.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><p><b>精美且真实的模型</b></p><img src="/t/骰子模拟器/模型.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><p><b>可自定义开启总数显示</b></p><img src="/t/骰子模拟器/设置.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><img src="/t/骰子模拟器/总数显示.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"></div>
+                    </template>
+                </article>
+                <article class="card" data-tags="#爽玩" onclick="openDetail('post-1765352280648')">
+                    <div class="card-cover">
+                        <img src="/t/俄罗斯方块/图标.png" alt="icon">
+                        
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">俄罗斯方块（AI 辅助版）</h3>
+                        <div class="card-meta">
+                            <span>2025/12/9</span>
+                            <div class="card-tags"><span class="tag t-gray">爽玩</span></div>
+                        </div>
+                    </div>
+                    <template id="post-1765352280648">
+                        <div class="dt-head">
+                            <h1>俄罗斯方块（AI 辅助版）</h1>
+                            <div class="dt-meta">2025/12/9</div>
+                        </div>
+                        
+                    <div class="link-card">
+                        <div class="link-info">
+                            <i class="ri-links-line" style="color:var(--primary)"></i>
+                            <div class="link-url">https://d9cb1efa.pinit.eth.limo</div>
+                        </div>
+                        <div class="link-actions">
+                            <button class="icon-btn" onclick="copyLink('https://d9cb1efa.pinit.eth.limo', this)"><i class="ri-file-copy-line"></i></button>
+                            <a href="https://d9cb1efa.pinit.eth.limo" target="_blank" class="icon-btn visit-btn"><i class="ri-external-link-line"></i></a>
+                        </div>
+                    </div>
+                        <div class="dt-body"><p>使用gemini-3-pro生成。</p><p>适配了<b>手机端</b>与<b>电脑端</b></p><p><b>省流，一句话介绍：</b><br>AI提示最佳落点，轻松玩到几千分；自动存档，下次还能继续玩；新增了自动旋转，你只需要规则移动；新增了AI代打，解放双手，观战AI。</p><p><b>主界面截图：</b></p><img src="/t/俄罗斯方块/主界面截图.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><p><br><b>AI最优解提示与对齐辅助线，小白表示：我终于会玩俄罗斯方块了~~~</b></p><img src="/t/俄罗斯方块/游戏截图.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><p><br><b>拥有自动存档功能，哪怕玩着玩着不小心退出了，也不会丢失游戏数据</b></p><img src="/t/俄罗斯方块/存档.png" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><p><br>新增了<b>自动旋转</b><br>无需分心去控制方块方向，专心控制左右移动吧~<br><br>新增<b>AI代打</b><br>AI：俄罗斯方块代打，免费的，谁要？</p><img src="/t/俄罗斯方块/自动旋转_AI代打.png" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"></div>
+                    </template>
+                </article>
+                <article class="card" data-tags="#仿真" onclick="openDetail('post-1765365648498')">
+                    <div class="card-cover">
+                        <img src="/t/小球迷宫/图标.jpg" alt="icon">
+                        
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">小球迷宫</h3>
+                        <div class="card-meta">
+                            <span>2025/12/6</span>
+                            <div class="card-tags"><span class="tag t-gray">仿真</span></div>
+                        </div>
+                    </div>
+                    <template id="post-1765365648498">
+                        <div class="dt-head">
+                            <h1>小球迷宫</h1>
+                            <div class="dt-meta">2025/12/6</div>
+                        </div>
+                        
+                    <div class="link-card">
+                        <div class="link-info">
+                            <i class="ri-links-line" style="color:var(--primary)"></i>
+                            <div class="link-url">https://26bc51ea.pinit.eth.limo</div>
+                        </div>
+                        <div class="link-actions">
+                            <button class="icon-btn" onclick="copyLink('https://26bc51ea.pinit.eth.limo', this)"><i class="ri-file-copy-line"></i></button>
+                            <a href="https://26bc51ea.pinit.eth.limo" target="_blank" class="icon-btn visit-btn"><i class="ri-external-link-line"></i></a>
+                        </div>
+                    </div>
+                        <div class="dt-body"><p>使用gemini-3-pro生成</p><p>由于要使用<b>陀螺仪</b>，所以只能在<b>手机</b>中游玩。</p><p><mark>❗❗❗：需要将手机屏幕朝上，若出现小球控制异常，可直接刷新网页，按照以上要求再次尝试一下。</mark></p><p><b>省流，一句话介绍：</b><br>部分人童年的记忆；可调节迷宫大小、小球颜色、陀螺仪灵敏度。</p><p>这年头这种2D的小球迷宫真的不多见了，哪怕是网上，搜索相关图片，也全都是3D的。<br>不同时代的孩子，连入门都不一样了哦…</p><p><b>这是原型：</b></p><img src="/t/小球迷宫/原型.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><p><b>主界面截图：</b><br>可选择迷宫大小，小球颜色，以及陀螺仪灵敏度。</p><img src="/t/小球迷宫/大厅截图.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><p><b>将小球，通过陀螺仪控制，移动到右下角的终点即可。</b></p><img src="/t/小球迷宫/游戏截图.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><p><b>有一个简单的胜利特效：</b></p><img src="/t/小球迷宫/胜利特效.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><img src="/t/小球迷宫/胜利结算.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"></div>
+                    </template>
+                </article>
+                <article class="card" data-tags="" onclick="openDetail('post-1765365348729')">
+                    <div class="card-cover">
+                        <img src="/t/球球大作战/图标.jpg" alt="icon">
+                        
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">球球大作战</h3>
+                        <div class="card-meta">
+                            <span>2025/12/4</span>
+                            <div class="card-tags"></div>
+                        </div>
+                    </div>
+                    <template id="post-1765365348729">
+                        <div class="dt-head">
+                            <h1>球球大作战</h1>
+                            <div class="dt-meta">2025/12/4</div>
+                        </div>
+                        
+                    <div class="link-card">
+                        <div class="link-info">
+                            <i class="ri-links-line" style="color:var(--primary)"></i>
+                            <div class="link-url">http://m.webcats.cn/bx/129438/61909</div>
+                        </div>
+                        <div class="link-actions">
+                            <button class="icon-btn" onclick="copyLink('http://m.webcats.cn/bx/129438/61909', this)"><i class="ri-file-copy-line"></i></button>
+                            <a href="http://m.webcats.cn/bx/129438/61909" target="_blank" class="icon-btn visit-btn"><i class="ri-external-link-line"></i></a>
+                        </div>
+                    </div>
+                        <div class="dt-body"><p>虽然以前小游戏也搞了不少，但都是只能自己玩玩。<br>这是我正式发布出来的第一个AI游戏，算是个人比较重要的一步了，嘿嘿</p><p>使用gemini-3-pro生成，游戏音效由Mixkit.co提供。</p><p>支持<b>PC端</b>与<b>手机端</b>。</p><p><b>省流，一句话介绍：</b><br>单机游戏；自定义昵称与皮肤；可调节地图大小与AI难度；可开启作弊选项，分身后一键合体；每局3次复活机会；PC端可设置自定义按键映射。</p><p><b>主界面截图：</b></p><img src="/t/球球大作战/大厅截图.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><img src="/t/球球大作战/游戏截图.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><p><br><b>手机端需要横屏游玩：</b></p><img src="/t/球球大作战/横屏建议.png" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><p><br><b>PC端可在设置中自定义按键映射：</b></p><img src="/t/球球大作战/按键映射.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><p><br><b>可调节地图大小与AI难度，但AI难度的具体效果可能因人而异：</b></p><img src="/t/球球大作战/地图_游戏难度.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><p><br><b>可在设置中开启作弊功能-一键合体：</b></p><img src="/t/球球大作战/作弊.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><p><br><b>每局拥有3次复活机会（没有广告复活~~~）：</b></p><img src="/t/球球大作战/复活.jpg" loading="lazy" class="content-img img-thumb" onclick="zoomImg(this)"><p><br><b>其他可自行体验~~~</b></p><p><mark><b>（以后还得想办法优化，但短时间内肯定不行了，我和AI都到了瓶颈，光调整里面的“AI球”我就花了两天多…空闲时间，毕竟我没有专业的AI编程工具和知识（当时本人已经裂开……）</b></mark></p></div>
+                    </template>
+                </article>
+    </div>
+</div>
+
+<div id="modal">
+    <div class="modal-nav">
+        <button class="close-btn" onclick="closeDetail()"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="content-container" id="modal-content"></div>
+</div>
+
+<div id="lightbox" onclick="closeZoom()"></div>
+
+<script>
+function filter(tag, btn) {
+    document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.card').forEach(card => {
+        const tags = card.dataset.tags || '';
+        card.style.display = (tag === 'all' || tags.includes(tag)) ? 'flex' : 'none';
+    });
+}
+
+function openDetail(id) {
+    const tpl = document.getElementById(id);
+    document.getElementById('modal-content').innerHTML = tpl.innerHTML;
+    document.getElementById('modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function closeDetail() {
+    document.getElementById('modal').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+function copyLink(url, btn) {
+    const setIcon = (cls) => {
+        const i = btn.querySelector('i');
+        const old = i.className;
+        i.className = cls;
+        setTimeout(() => i.className = old, 1500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => setIcon('ri-check-line')).catch(() => fallbackCopy(url, btn));
+    } else { fallbackCopy(url, btn); }
+    function fallbackCopy(text, btn) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); setIcon('ri-check-line'); } catch (err) {}
+        document.body.removeChild(ta);
+    }
+}
+
+// Lightbox
+function zoomImg(imgEl) {
+    const lb = document.getElementById('lightbox');
+    lb.innerHTML = '<img src="' + imgEl.src + '">';
+    lb.classList.add('active');
+}
+function closeZoom() {
+    document.getElementById('lightbox').classList.remove('active');
+}
+
+const savedTheme = localStorage.getItem('theme');
+if(savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+
+function toggleTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const newVal = isDark ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', newVal);
+    localStorage.setItem('theme', newVal);
+    document.querySelector('.theme-toggle i').className = newVal === 'dark' ? 'ri-sun-line' : 'ri-moon-line';
+}
+document.querySelector('.theme-toggle i').className = document.documentElement.getAttribute('data-theme') === 'dark' ? 'ri-sun-line' : 'ri-moon-line';
+
+</script>
+</body></html>
